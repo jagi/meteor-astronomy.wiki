@@ -1,9 +1,7 @@
-# Validators
-
 **Table of content**
 
 * [Introduction](#introduction)
-* [Installation](#adding-validators)
+* [Installation](#installation)
 * [Adding validators](#adding-validators)
 * [Validation](#validation)
 * [Server validation](#server-validation)
@@ -11,7 +9,7 @@
 * [Creating error message](#creating-error-message)
 * [Displaying errors](#displaying-errors)
 * [Writing validators](#writing-validators)
-* [Validators](#validators)
+* [Validators list](#validators-list)
   * [and](#and)
   * [or](#or)
   * [isString](#isstring)
@@ -35,17 +33,17 @@
   * [choice](#choice)
   * [unique](#unique)
 
-## Introduction
+# Introduction
 
 The validators module introduces a nice way of checking fields values' validity. For instance, we can check whether the given field's value is an email string or matches a regular expression. You can also write your own validators. You can add it to your Meteor project using the following command.
 
-## Installation
+# Installation
 
 ```sh
 $ meteor add jagi:astronomy-validators
 ```
 
-## Adding validators
+# Adding validators
 
 Let's see how to add validators to our model.
 
@@ -94,7 +92,7 @@ Post.addValidators((function(v) {
 }(Validators)));
 ```
 
-## Validation
+# Validation
 
 To validate object against defined validation rules, we have to call the `validate` function on given object. It returns `true` if object passed all validation rules and `false` otherwise.
 
@@ -105,7 +103,7 @@ if (post.validate()) {
 }
 ```
 
-## Server validation
+# Server validation
 
 Let's say we want to perform some validation on the server to be sure that data is not corrupt. The example of such validation may be uniqueness of the email address in the collection of users.
 
@@ -159,7 +157,7 @@ Meteor.methods({
 });
 ```
 
-## Getting errors
+# Getting errors
 
 At the root of validation system is the possiblity of getting error message for fields that didn't pass validation. We can get an error message for a particular field using the `getError` function or we can just take all validation errors using `getErrors` method. Both methods returns a reactive data.
 
@@ -191,7 +189,7 @@ if (post.hasError('title')) {
 }
 ```
 
-## Creating error message
+# Creating error message
 
 In case of a validation error, we have to generate an error message. The error message generation consists of few steps which we will discuss in the moment. We can leave this process to the validator. However if we want something more than a standard error message, then we should consider hooking into the process.
 
@@ -284,7 +282,7 @@ As you can see we can compose an error message based on many rules that are pass
 
 Thanks to that flexibility, we can create error messages that fits our needs. We can for instance internationalize error messages or create some dictionary of error messages - there are no limitations.
 
-## Displaying errors
+# Displaying errors
 
 For displaying errors in templates you can use all three mentioned above methods: `getError`, `hasErrors` and `hasError`. You use them as normal methods in the templates.
 
@@ -309,7 +307,7 @@ Or when we want to check presence of the validation error only for the particula
 {{#if post.hasError "title"}}<div class="error">{{post.getError "title"}}</div>{{/if}}
 ```
 
-## Writing validators
+# Writing validators
 
 We will describe process of creating validator on the example of the `isString` validator. There is a whole code of this validator in the listing below.
 
@@ -365,7 +363,9 @@ The first attribute is the events object with the definition of the `validatione
 
 There is also one more attribute that needs attention. It's the `aliases` array. The given validator will be also added to the global `Validators` object under the names defined in the `aliases` array.
 
-### and
+# Validators list
+
+## and
 
 *Aliases: -*
 
@@ -378,7 +378,7 @@ Post.addValidator('title', Validators.and([
 ]));
 ```
 
-### or
+## or
 
 *Aliases: -*
 
@@ -391,7 +391,7 @@ Post.addValidator('title', Validators.or([
 ]));
 ```
 
-### isString
+## isString
 
 *Aliases: `isStr`, `string`, `str`*
 
@@ -401,7 +401,7 @@ The `isString` validator doesn't take any options as the first argument and it's
 Post.addValidator('title', Validators.str());
 ```
 
-### isNumber
+## isNumber
 
 *Aliases: `isNum`, `number`, `num`*
 
@@ -411,7 +411,7 @@ The `isNumber` validator doesn't take any options as the first argument and it's
 Post.addValidator('commentsCount', Validators.num());
 ```
 
-### isArray
+## isArray
 
 *Aliases: `isarray`, `array`*
 
@@ -421,7 +421,7 @@ The `isArray` validator doesn't take any options as the first argument and it's 
 Post.addValidator('commentsCount', Validators.array());
 ```
 
-### isObject
+## isObject
 
 *Aliases: `isObj`, `isobj`, `obj`, `object`*
 
@@ -431,7 +431,7 @@ The `isObject` validator doesn't take any options as the first argument and it's
 Post.addValidator('commentsCount', Validators.obj());
 ```
 
-### isDate
+## isDate
 
 *Aliases: `date`*
 
@@ -441,7 +441,7 @@ The `isDate` validator doesn't take any options as the first argument and it's f
 Post.addValidator('createdAt', Validators.date());
 ```
 
-### isNull
+## isNull
 
 *Aliases: `null`*
 
@@ -451,7 +451,7 @@ The `isNull` validator doesn't take any options as the first argument and it's f
 Post.addValidator('title', Validators.null());
 ```
 
-### isNotNull
+## isNotNull
 
 *Aliases: `notNull`, `notnull`, `required`*
 
@@ -461,7 +461,7 @@ The `isNotNull` validator doesn't take any options as the first argument and it'
 Post.addValidator('title', Validators.notnull());
 ```
 
-### isEmail
+## isEmail
 
 *Aliases: `email`*
 
@@ -471,7 +471,7 @@ The `isEmail` validator doesn't take any options as the first argument and it's 
 Post.addValidator('createdAt', Validators.email());
 ```
 
-### minLength
+## minLength
 
 *Aliases: `minLen`, `minlen`*
 
@@ -481,7 +481,7 @@ The `minLength` validator takes a number as the first argument and it's function
 Post.addValidator('title', Validators.minlen(5));
 ```
 
-### maxLength
+## maxLength
 
 *Aliases: `maxLen`, `maxlen`*
 
@@ -491,7 +491,7 @@ The `maxLength` validator takes a number as the first argument and it's function
 Post.addValidator('title', Validators.maxlen(10));
 ```
 
-### greaterThan
+## greaterThan
 
 *Aliases: `gt`*
 
@@ -507,7 +507,7 @@ Post.addValidator('endDate', Validators.gt(function() {
 });
 ```
 
-### greaterThanOrEqual
+## greaterThanOrEqual
 
 *Aliases: `gte`*
 
@@ -523,7 +523,7 @@ Post.addValidator('endDate', Validators.gte(function() {
 });
 ```
 
-### lessThan
+## lessThan
 
 *Aliases: `lt`*
 
@@ -539,7 +539,7 @@ Post.addValidator('endDate', Validators.lt(function() {
 });
 ```
 
-### lessThanOrEqual
+## lessThanOrEqual
 
 *Aliases: `lte`*
 
@@ -555,7 +555,7 @@ Post.addValidator('endDate', Validators.lte(function() {
 });
 ```
 
-### hasProperty
+## hasProperty
 
 *Aliases: `has`, `hasProp`*
 
@@ -565,7 +565,7 @@ The `hasProperty` validator takes as the first argument a property name. Its fun
 Post.addValidator('object', Validators.has('propertyName'));
 ```
 
-### equal
+## equal
 
 *Aliases: `eq`*
 
@@ -575,7 +575,7 @@ The `equal` validator checks whether the field's value is equal to the value of 
 Post.addValidator('title', Validators.eq('test'));
 ```
 
-### equalTo
+## equalTo
 
 *Aliases: `eqTo`, `eqt`*
 
@@ -585,7 +585,7 @@ The `equalTo` validator checks whether the field's value is equal to value of th
 Post.addValidator('pass1', Validators.eqt('pass2'));
 ```
 
-### regExp
+## regExp
 
 *Aliases: `regexp`, `regex`, `re`*
 
@@ -595,7 +595,7 @@ The `regExp` validator checks whether the field's value matches the regular expr
 Post.addValidator('title', Validators.re(/^[a-zA-Z0-9]+$/));
 ```
 
-### choice
+## choice
 
 *Aliases: `oneOf`, `oneof`*
 
@@ -605,7 +605,7 @@ The `choice` validator checks whether the field's value is equal to one of the v
 Post.addValidator('sex', Validators.oneof(['male', 'female']));
 ```
 
-### unique
+## unique
 
 *Aliases: `isUnique`*
 
