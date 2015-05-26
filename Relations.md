@@ -1,4 +1,21 @@
-Relations allows easy fetching of related documents.
+**Table of content**
+
+* [Introduction](#introduction)
+* [Installation](#installation)
+* [Adding relations](#adding-relations)
+* [Getting related documents](#getting-related-documents)
+
+# Introduction
+
+The relations module provide possibility to define relations between documents of different classes. Thanks to that, we can easily fetch related objects.
+
+# Installation
+
+```sh
+$ meteor add jagi:astronomy-relations
+```
+
+# Adding relations
 
 Let's say we have two classes `User` and `Address` and we want to create one to many relation. It means that one user can have many addresses related with it. Take a look at definition of the `Address` class.
 
@@ -39,7 +56,13 @@ User = Astro.Class({
 });
 ```
 
-As you can see, we defined the `addresses` relation which points to `Address` class. Now it will be possible to execute the following code.
+As you can see, we defined the `addresses` relation which points to `Address` class.
+
+We also have here two extra attributes `local` and `foreign`. The `local` attribute says that any `Address` is related with the `User` by the `User`'s  `_id` attribute. While a value of the `_id` attribute will be stored in the `memberId` field, in an instance of the `Address` document.
+
+# Getting related documents
+
+Having relation defined, it's possible to execute the following code.
 
 ```js
 var user = Users.findOne();
@@ -49,5 +72,3 @@ users.addresses.forEach(function(address) {
 ```
 
 In the `many` relation, the `addresses` alias returns a Mongo cursor and the `one` relation returns a single document.
-
-We also have here two extra attributes `local` and `foreign`. The `local` attribute says that any `Address` is related with the `User` by the `User`'s  `_id` attribute. While a value of the `_id` attribute will be stored in the `memberId` field, in an instance of the `Address` document.
