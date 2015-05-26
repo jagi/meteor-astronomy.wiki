@@ -1,7 +1,8 @@
 # Validators
 
-The validators module introduces a nice way of checking fields values' validity. For instance, we can check whether the given field's value is an email string or matches a regular expression. You can also write your own validators. You can add it to your Meteor project using the following command.
+**Table of content**
 
+* [Introduction](#introduction)
 * [Installation](#adding-validators)
 * [Adding validators](#adding-validators)
 * [Validation](#validation)
@@ -33,6 +34,10 @@ The validators module introduces a nice way of checking fields values' validity.
   * [regExp](#regexp)
   * [choice](#choice)
   * [unique](#unique)
+
+## Introduction
+
+The validators module introduces a nice way of checking fields values' validity. For instance, we can check whether the given field's value is an email string or matches a regular expression. You can also write your own validators. You can add it to your Meteor project using the following command.
 
 ## Installation
 
