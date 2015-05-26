@@ -8,8 +8,6 @@
 
 # Introduction
 
-Meteor Astronomy Simple Validators is a module for [Meteor Astronomy](https://github.com/jagi/meteor-astronomy) package that introduces validation feature into you model. Validators are nice way of checking fields values' validity. For instance, we can check whether given field value is an email string or matches given regular expression. You can also write your own validators.
-
 This package is an extension of the core validation package [`jagi:astronomy-validators`](https://github.com/jagi/meteor-astronomy). The core package uses functional validators where
 writing validation rules requires a little bit more of code to be written. However functional validators are faster and more powerful then simple validators in this package. The simple validators are a lot more concise.
 
