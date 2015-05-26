@@ -2,6 +2,12 @@
 
 * [Introduction](#introduction)
 * [Writing modules](#writing-modules)
+* [Modules list](#modules-list)
+  * [Validators](#validators)
+  * [Simple validators](#simple-validators)
+  * [Behaviors](#behaviors)
+  * [Relations](#relations)
+  * [Query builder](#query-builder)
 
 # Introduction
 
@@ -112,3 +118,25 @@ Each event is executed in a different context. The invocation context is related
 - `initinstance` - `this` points to the class's instance (document being created)
 
 The best way to learn how to write own modules is investigating existing modules.
+
+# Modules list
+
+## Validators
+
+A detailed information about module can be found on [this Wiki page](https://github.com/jagi/meteor-astronomy/wiki/Validators).
+
+## Simple validators
+
+A detailed information about module can be found on [this Wiki page](https://github.com/jagi/meteor-astronomy/wiki/Simple-Validators).
+
+## Behaviors
+
+A detailed information about module can be found on [this Wiki page](https://github.com/jagi/meteor-astronomy/wiki/Behaviors).
+
+## Relations
+
+A detailed information about module can be found on [this Wiki page](https://github.com/jagi/meteor-astronomy/wiki/Relations).
+
+## Query builder
+
+A detailed information about module can be found on [this Wiki page](https://github.com/jagi/meteor-astronomy/wiki/Query-Builder).
