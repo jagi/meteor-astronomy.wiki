@@ -3,11 +3,11 @@
 * [Introduction](#introduction)
 * [Installation](#installation)
 * [Adding validators](#adding-validators)
-* [Nested fields validation](#nested-fields-validation)
-* [Custom validator](#custom-validator)
+* **[Nested fields validation](#nested-fields-validation) NEW**
+* **[Custom validator](#custom-validator) NEW**
 * [Validation](#validation)
 * [Server validation](#server-validation)
-* [Validation order](#validation-order)
+* **[Validation order](#validation-order) NEW**
 * [Getting errors](#getting-errors)
 * [Creating error message](#creating-error-message)
 * [Displaying errors](#displaying-errors)
@@ -16,6 +16,7 @@
   * [Type validators](#type-validators)
     * [string](#string)
     * [number](#number)
+    * **[boolean](#boolean) NEW**
     * [array](#array)
     * [object](#object)
     * [date](#date)
@@ -26,7 +27,7 @@
     * [notNull](#notnull)
     * [has](#has)
   * [Size validators](#size-validators)
-    * [length](#length)
+    * **[length](#length) NEW**
     * [minLength](#minlength)
     * [maxLength](#maxlength)
     * [gt](#gt)
@@ -500,6 +501,15 @@ The `number` validator doesn't take any options as the first argument and it's f
 ```js
 Post.addValidator('commentsCount', Validators.number());
 ```
+
+### boolean
+
+The `boolean` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a boolean.
+
+```js
+Post.addValidator('commentsCount', Validators.boolean());
+```
+
 
 ### array
 
