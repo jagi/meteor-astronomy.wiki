@@ -29,12 +29,12 @@ Post = Astro.Class({
   collection: Posts,
   fields: ['title'],
   simpleValidators: {
-    title: 'minlen(5)'
+    title: 'minLength(5)'
   }
 });
 ```
 
-As you can see, we've added `minlen` (alias for `minLength`) validator to the `title` field. The validation rules have to be written in the form of a string. We just write a validator name as it would be a function and pass a parameter in the parentheses. The `minLength` validator is one of many predefined validation functions. All validators from `jagi:astronomy-validators` package can be used in the `jagi:astronomy-simple-validators` package. However, there are some limitations. We can't pass function or object as a parameter of validator. Almost any custom validator written for the `jagi:astronomy-validators` package should work as simple validator.
+As you can see, we've added the `minLength` validator to the `title` field. The validation rules have to be written in the form of a string. We just write a validator name as it would be a function and pass a parameter in the parentheses. The `minLength` validator is one of many predefined validation functions. All validators from `jagi:astronomy-validators` package can be used in the `jagi:astronomy-simple-validators` package. However, there are some limitations. We can't pass function or object as a parameter of validator. Almost any custom validator written for the `jagi:astronomy-validators` package should work as simple validator.
 
 There is also a way of passing a custom error message to validator. We can do it using following code.
 
@@ -45,7 +45,7 @@ Post = Astro.Class({
   fields: ['title'],
   simpleValidators: {
     title: {
-      rules: 'minlen(5)',
+      rules: 'minLength(5)',
       messages: {
         minlen: 'Title is to short!'
       }
@@ -62,19 +62,23 @@ We also have several ways of adding validators to already defined schema.
 Post.addValidator('email', 'email');
 
 Post.addValidators({
-  title: 'str',
+  title: 'string',
   email: 'email'
 });
 ```
 
-For now, we've shown how to add a single validator per field, but what about multiple validation rules. Like in the core validation package, we have to use `and` or `or` validators.
+For now, we've shown how to add a single validator per field, but what about multiple validation rules. We have to separate validators with coma char like in the example below.
 
 ```js
 Post.addValidators({
-  title: 'and([str,minlen(5),required])'
+  title: 'required,string,minLength(5)'
 });
 ```
 
 # Writing validators
 
+You can read more about writing validators [here](https://github.com/jagi/meteor-astronomy/wiki/Validators#writing-validators).
+
 # Validators list
+
+You can check validators list [here](https://github.com/jagi/meteor-astronomy/wiki/Validators#validators-list).
