@@ -3,11 +3,11 @@
 * [Introduction](#introduction)
 * [Installation](#installation)
 * [Adding validators](#adding-validators)
-* **[Nested fields validation](#nested-fields-validation) NEW**
-* **[Custom validator](#custom-validator) NEW**
+* **[Nested fields validation](#nested-fields-validation) NEW in 0.10.0**
+* **[Custom validator](#custom-validator) NEW in 0.10.0**
 * [Validation](#validation)
 * [Server validation](#server-validation)
-* **[Validation order](#validation-order) NEW**
+* **[Validation order](#validation-order) NEW in 0.10.0**
 * [Getting errors](#getting-errors)
 * [Creating error message](#creating-error-message)
 * [Displaying errors](#displaying-errors)
@@ -16,7 +16,7 @@
   * [Type validators](#type-validators)
     * [string](#string)
     * [number](#number)
-    * **[boolean](#boolean) NEW**
+    * **[boolean](#boolean) NEW in 0.10.0**
     * [array](#array)
     * [object](#object)
     * [date](#date)
@@ -27,7 +27,7 @@
     * [notNull](#notnull)
     * [has](#has)
   * [Size validators](#size-validators)
-    * **[length](#length) NEW**
+    * **[length](#length) NEW in 0.10.0**
     * [minLength](#minlength)
     * [maxLength](#maxlength)
     * [gt](#gt)
