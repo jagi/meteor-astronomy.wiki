@@ -3,6 +3,8 @@
 * [Introduction](#introduction)
 * [Installation](#installation)
 * [Adding validators](#adding-validators)
+* [Nested fields validation](#nested-fields-validation)
+* [Custom validator](#custom-validator)
 * [Validation](#validation)
 * [Server validation](#server-validation)
 * [Getting errors](#getting-errors)
@@ -10,28 +12,32 @@
 * [Displaying errors](#displaying-errors)
 * [Writing validators](#writing-validators)
 * [Validators list](#validators-list)
-  * [and](#and)
-  * [or](#or)
-  * [isString](#isstring)
-  * [isNumber](#isnumber)
-  * [isArray](#isarray)
-  * [isObject](#isobject)
-  * [isDate](#isdate)
-  * [isNull](#isnull)
-  * [isNotNull](#isnotnull)
-  * [isEmail](#isemail)
-  * [minLength](#minlength)
-  * [maxLength](#maxlength)
-  * [greaterThan](#greaterthan)
-  * [greaterThanOrEqual](#greaterthanorequal)
-  * [lessThan](#lessthan)
-  * [lessThanOrEqual](#lessthanorequal)
-  * [hasProperty](#hasproperty)
-  * [equal](#equal)
-  * [equalTo](#equalto)
-  * [regExp](#regexp)
-  * [choice](#choice)
-  * [unique](#unique)
+  * [Type validators](#type-validators)
+    * [string](#string)
+    * [number](#number)
+    * [array](#array)
+    * [object](#object)
+    * [date](#date)
+    * [email](#email)
+  * [Existance validators](#existance-validators)
+    * [required](#required)
+    * [null](#null)
+    * [notNull](#notnull)
+    * [has](#has)
+  * [Size validators](#size-validators)
+    * [length](#length)
+    * [minLength](#minlength)
+    * [maxLength](#maxlength)
+    * [gt](#gt)
+    * [gte](#gte)
+    * [lt](#lt)
+    * [lte](#lte)
+  * [Comparison validators](#comparison-validators)
+    * [choice](#choice)
+    * [unique](#unique)
+    * [equal](#equal)
+    * [equalTo](#equalto)
+    * [regexp](#regexp)
 
 # Introduction
 
@@ -65,11 +71,11 @@ The validation function takes two arguments, both are optional. The first one is
 We also have several ways of adding validators to already defined schema.
 
 ```js
-Post.addValidator('email', Validators.isEmail());
+Post.addValidator('email', Validators.email());
 
 Post.addValidators({
-  title: Validators.isString(),
-  email: Validators.isEmail()
+  title: Validators.string(),
+  email: Validators.email()
 });
 ```
 
@@ -79,22 +85,106 @@ Sometimes writing such long names of validators may be frustrating. To avoid tha
 // Local (in given file) alias.
 var v = Validators;
 Post.addValidators({
-  title: v.isString(),
-  email: v.isEmail()
+  title: v.string(),
+  email: v.email()
 });
 
 // Self executing function returning all validators object.
 Post.addValidators((function(v) {
   return {
-    title: v.isString(),
-    email: v.isEmail()
+    title: v.string(),
+    email: v.email()
   };
 }(Validators)));
 ```
 
+Each field can have multiple validators assigned to it. In this case instead passing a single validation function we pass an array of validation functions.
+
+```js
+Post = Astro.Class({
+  name: 'Post',
+  collection: Posts,
+  fields: ['title'],
+  validators: {
+    title: [
+      Validators.required(),
+      Validators.string(),
+      Validators.minLength(5, 'At least 5 character!')
+    ]
+  }
+});
+```
+
+# Nested fields validation
+
+There are situation when you want to validate fields that are nested in an array or object. We can do this validation thanks to nested validators. Let's take a look at the example.
+
+```js
+User = Astro.Class({
+  name: 'User',
+  collection: Users,
+  fields: {
+    firstName: 'string',
+    object: 'object',
+    addresses: {
+      type: 'array',
+      default: []
+    }
+  },
+  validators: {
+    'object.property': [
+      Validators.required(),
+      Validators.string()
+    ],
+    'addresses': [
+      Validators.required(),
+      Validators.array(),
+      Validators.minLength(1, 'Provide at least one address')
+    ],
+    'addresses.$': [
+      Validators.object(),
+      Validators.has('city'),
+      Validators.has('state')
+    ],
+    'addresses.$.city': [
+      Validators.required(),
+      Validators.string(),
+      Validators.minLength(2)
+    ],
+    'addresses.$.state': [
+      Validators.required(),
+      Validators.string(),
+      Validators.length(2)
+    ],
+    'addresses.0.state': [
+      Validators.equal('CA')
+    ]
+  }
+});
+```
+
+As you can see instead of passing field name, we pass list of fields separated with "." like the following `object.property`. If the nested field is an array we use the `array.$` pattern. If we want to validate object's property in the array we use `array.$.objectProperty` pattern. If we want to validate property of the object under particular array index we use the `array.3.objectProperty` pattern.
+
+# Custom validator
+
+You can also pass custom validation function, but you lose a little bit of validators functionality. You can't pass validation params and all the validation depends on you. When field's value passed a validation then you have to return `true` and `false` otherwise.
+
+```js
+Post = Astro.Class({
+  name: 'Post',
+  collection: Posts,
+  fields: ['title'],
+  validators: {
+    title: function(fieldValue, fieldName) {
+      return fieldsName.length > 5;
+    }
+  }
+});
+```
+
 # Validation
 
-To validate object against defined validation rules, we have to call the `validate` function on given object. It returns `true` if object passed all validation rules and `false` otherwise.
+To validate an object against defined validation rules, we have to call the `validate` function on the given object. It returns `true` if object passed all validation and `false` otherwise.
 
 ```js
 var post = new Post();
@@ -117,16 +207,16 @@ User = Astro.Class({
     email: 'string'
   },
   validators: {
-    email: Validators.and([
-      Validators.unique(),
+    email: [
       Validators.required(),
+      Validators.unique(),
       Validators.email()
-    ])
+    ]
   }
 });
 ```
 
-In the `Form` template's event handler for the save button, we call `/user/save` method and pass the `user` object. In the callback function as the first argument we get an error object that we can use to populate our user object with errors using the `catchValidationException` function.
+In the `Form` template's event handler after clicking the save button, we call `/user/save` method and pass the `user` object. In the callback function as the first argument we get an error object that we can use to populate our user object with errors using the `catchValidationException` function.
 
 ```js
 Template.Form.events({
@@ -191,7 +281,7 @@ if (post.hasValidationError('title')) {
 
 # Creating error message
 
-In case of a validation error, we have to generate an error message. The error message generation consists of few steps which we will discuss in the moment. We can leave this process to the validator. However if we want something more than a standard error message, then we should consider hooking into the process.
+In case of a validation error, we have to generate an error message. The error message generation consists of few steps which we will discuss in the moment. We can leave this process to the validator. However if we want something more than a standard error message, then we should consider hooking into that process.
 
 The validation error can be generated in the one of few steps.
 
@@ -201,7 +291,7 @@ The validation error can be generated in the one of few steps.
 - Default validator's error message
 - Standard validation error message
 
-We can hook into two first steps.
+We can hook into three first steps.
 
 The first one you already got familiar with. Take an example.
 
@@ -232,7 +322,7 @@ Post = Astro.Class({
         title: 'Not correct title!'
       };
 
-      return messages[e.data.field];
+      e.data.message = messages[e.data.field];
     }
   }
 });
@@ -254,7 +344,7 @@ Post = Astro.Class({
         minLength: 'Too short!'
       };
 
-      return messages[e.data.validator.name];
+      e.data.message = messages[e.data.validator];
     }
   }
 });
@@ -268,23 +358,23 @@ Astro.eventManager.on('validationerror', function(e) {
     minLength: 'Too short!'
   };
 
-  return messages[e.data.validator.name];
+  e.data.message = messages[e.data.validator];
 });
 ```
 
 As you can see we can compose an error message based on many rules that are passed to the event. The event object contains `data` attribute which stores few valuable attributes:
 
-- `data.field` - name of the field
-- `data.value` - value of the field
-- `data.validator` - the whole validator object that generates error
-- `data.validator.name` - the name of the validator
+- `data.field` - a name of the field
+- `data.value` - a value of the field
+- `data.validator` - a name of the validator
 - `data.options` - options passed to the validation in the class schema definition
+- `data.message` - a validation message that you have to set
 
-Thanks to that flexibility, we can create error messages that fits our needs. We can for instance internationalize error messages or create some dictionary of error messages - there are no limitations.
+Thanks to that flexibility, we can create an error messages that fits our needs. We can for instance internationalize the error messages or create some dictionary of error messages - there are no limitations.
 
 # Displaying errors
 
-For displaying errors in templates you can use all three mentioned above methods: `getValidationError`, `hasValidationErrors` and `hasValidationError`. You use them as normal methods in the templates.
+To display errors in templates you can use all three mentioned above methods: `getValidationError`, `hasValidationErrors` and `hasValidationError`. You can use them as normal methods in the templates.
 
 ```hbs
 {{#with post}}
@@ -309,40 +399,36 @@ Or when we want to check presence of the validation error only for the particula
 
 # Writing validators
 
-We will describe process of creating validator on the example of the `isString` validator. There is a whole code of this validator in the listing below.
+We will describe process of creating validator on the example of the `maxLength` validator. There is a whole code of this validator in the listing below.
 
 ```js
 Astro.createValidator({
   name: 'maxLength',
-  aliases: ['maxLen', 'maxlen'],
-  validate: function(fieldName, value, maxLength) {
-    if (!value) {
+  validate: function(fieldValue, maxLength, fieldName) {
+    if (!fieldValue) {
       return false;
     }
 
-    return value.length <= maxLength;
+    return fieldValue.length <= maxLength;
   },
   events: {
     validationerror: function(e) {
       var fieldName = e.data.field;
       var maxLength = e.data.options;
 
-      // Set error message for validator.
       e.data.message = 'The "' + fieldName +
-        '" length has to be at most ' + maxLength;
+        '" field\'s value length has to be at most ' + maxLength;
     }
   }
 });
-
 ```
 
-We have two mandatory attributes. The first one is the `name` attribute which will be used to add a validator to the global `Validators` object under that name. We can also assign a returned value from the `Validator` function to our custom variable and use it as an alias.
+We have two mandatory attributes. The first one is the `name` attribute. Under this name the validator will be added to the global `Validators` object. We can also assign a returned value from the `Validator` function to our custom variable and use it as an alias.
 
 ```js
-isStr = Astro.createValidator({
-  name: 'isString',
-  aliases: [/* aliases */],
-  validate: function() {
+validator = Astro.createValidator({
+  name: 'validatorName',
+  validate: function(fieldValue, options, fieldName) {
     /* ... */
   },
   events: {
@@ -355,147 +441,125 @@ isStr = Astro.createValidator({
 });
 ```
 
-The second mandatory attribute is the `validate` function. It should return a boolean value indicating if given field passed validation. The `validate` function receives three arguments: field name, value and option(s). The options argument can be for instance the number with which we are comparing current field's value. In the example of the `maxLength` validator, the options argument is `maxLength` of the string.
+The second mandatory attribute is the `validate` function. It should return a boolean value indicating if given field passed validation. The `validate` function receives three arguments: field's value, option(s) and name. The options argument can be for instance the number with which we are comparing current field's value. In the example of the `maxLength` validator, the options argument is `maxLength` of the string.
 
-There are also two optional attributes.
-
-The first attribute is the events object with the definition of the `validationerror` event. The `validationerror` event receives event object as the first argument. We can set the `e.data.message` attribute's value to set an error message for validator. The error message can be overridden by other `validationerror` events defined on the level of class or in the global scope.
-
-There is also one more attribute that needs attention. It's the `aliases` array. The given validator will be also added to the global `Validators` object under the names defined in the `aliases` array.
+There is also an optional attribute which is the events object with the definition of the `validationerror` event. The `validationerror` event receives event object as the first argument. We can set the `e.data.message` attribute's value to set an error message for validator. The error message can be overridden by other `validationerror` events defined on the level of class or in the global scope.
 
 # Validators list
 
-## and
+## Type validators
 
-*Aliases: -*
+### string
 
-The `and` validator takes array of validation functions as a parameter. All validators in the array have to pass validation. It will be probably the most used validator, because almost always you will need more than one rule per field.
-
-```js
-Post.addValidator('title', Validators.and([
-  Validators.isString(),
-  Validators.minLength(5)
-]));
-```
-
-## or
-
-*Aliases: -*
-
-The `or` validator is similar to `and` with one difference that only one validator from the list has to pass validation test. In the example below the `title` field's value has to be at least 5 characters long or has to be equal `test`.
+The `string` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a string.
 
 ```js
-Post.addValidator('title', Validators.or([
-  Validators.minLength(5),
-  Validators.equal('test')
-]));
+Post.addValidator('title', Validators.string());
 ```
 
-## isString
+### number
 
-*Aliases: `isStr`, `string`, `str`*
-
-The `isString` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a string. In the example below, we used `str` alias to make it shorter.
+The `number` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a number.
 
 ```js
-Post.addValidator('title', Validators.str());
+Post.addValidator('commentsCount', Validators.number());
 ```
 
-## isNumber
+### array
 
-*Aliases: `isNum`, `number`, `num`*
-
-The `isNumber` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a number. In the example below, we used `num` alias to make it shorter.
-
-```js
-Post.addValidator('commentsCount', Validators.num());
-```
-
-## isArray
-
-*Aliases: `isarray`, `array`*
-
-The `isArray` validator doesn't take any options as the first argument and it's function is to check whether the field's value is an array. In the example below, we used `array` alias to make it shorter.
+The `array` validator doesn't take any options as the first argument and it's function is to check whether the field's value is an array.
 
 ```js
 Post.addValidator('commentsCount', Validators.array());
 ```
 
-## isObject
+### object
 
-*Aliases: `isObj`, `isobj`, `obj`, `object`*
-
-The `isObject` validator doesn't take any options as the first argument and it's function is to check whether the field's value is an object. In the example below, we used `obj` alias to make it shorter.
+The `object` validator doesn't take any options as the first argument and it's function is to check whether the field's value is an object.
 
 ```js
-Post.addValidator('commentsCount', Validators.obj());
+Post.addValidator('commentsCount', Validators.object());
 ```
 
-## isDate
+### date
 
-*Aliases: `date`*
-
-The `isDate` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a date. In the example below, we used `date` alias to make it shorter.
+The `date` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a date.
 
 ```js
 Post.addValidator('createdAt', Validators.date());
 ```
 
-## isNull
+### email
 
-*Aliases: `null`*
-
-The `isNull` validator doesn't take any options as the first argument and it's function is to check whether the field's value is null. In the example below, we used `null` alias to make it shorter.
-
-```js
-Post.addValidator('title', Validators.null());
-```
-
-## isNotNull
-
-*Aliases: `notNull`, `notnull`, `required`*
-
-The `isNotNull` validator doesn't take any options as the first argument and it's function is to check whether the field's value is not null. In the example below, we used `notnull` alias to make it shorter.
-
-```js
-Post.addValidator('title', Validators.notnull());
-```
-
-## isEmail
-
-*Aliases: `email`*
-
-The `isEmail` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a valid e-mail address. In the example below, we used `email` alias to make it shorter.
+The `email` validator doesn't take any options as the first argument and it's function is to check whether the field's value is a valid e-mail address.
 
 ```js
 Post.addValidator('createdAt', Validators.email());
 ```
 
-## minLength
+## Existance validators
 
-*Aliases: `minLen`, `minlen`*
+### required
 
-The `minLength` validator takes a number as the first argument and it's function is to check whether the field's value is at least X characters long. Where X is the first argument of the validator. It can also work on fields of `Array` type, then it checks number of elements in the array. In the example below, we used `minlen` alias to make it shorter.
-
-```js
-Post.addValidator('title', Validators.minlen(5));
-```
-
-## maxLength
-
-*Aliases: `maxLen`, `maxlen`*
-
-The `maxLength` validator takes a number as the first argument and it's function is to check whether the field's value is at most X characters long. Where X is the first argument of the validator. It can also work on fields of `Array` type, then it checks number of elements in the array. In the example below, we used `maxlen` alias to make it shorter.
+The `required` validator doesn't take any options as the first argument and it's function is to check whether the field's value had been set to any value.
 
 ```js
-Post.addValidator('title', Validators.maxlen(10));
+Post.addValidator('title', Validators.required());
 ```
 
-## greaterThan
+### null
 
-*Aliases: `gt`*
+The `null` validator doesn't take any options as the first argument and it's function is to check whether the field's value is null.
 
-The `greaterThan` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is greater than one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison. In the example below, we used `gt` alias to make it shorter.
+```js
+Post.addValidator('title', Validators.null());
+```
+
+### notNull
+
+The `notNull` validator doesn't take any options as the first argument and it's function is to check whether the field's value is not null.
+
+```js
+Post.addValidator('title', Validators.notNull());
+```
+
+### has
+
+The `has` validator takes as the first argument a property name. Its function is to check whether the field's value, which should be an object, has given property.
+
+```js
+Post.addValidator('object', Validators.has('propertyName'));
+```
+
+## Size validators
+
+### length
+
+The `length` validator takes a number as the first argument and it's function is to check whether the field's value is exactly X characters long. Where X is the first argument of the validator. It can also works on fields of `Array` type, then it checks number of elements in the array.
+
+```js
+Post.addValidator('title', Validators.length(5));
+```
+
+### minLength
+
+The `minLength` validator takes a number as the first argument and it's function is to check whether the field's value is at least X characters long. Where X is the first argument of the validator. It can also works on fields of `Array` type, then it checks number of elements in the array.
+
+```js
+Post.addValidator('title', Validators.minLength(5));
+```
+
+### maxLength
+
+The `maxLength` validator takes a number as the first argument and it's function is to check whether the field's value is at most X characters long. Where X is the first argument of the validator. It can also works on fields of `Array` type, then it checks number of elements in the array.
+
+```js
+Post.addValidator('title', Validators.maxLength(10));
+```
+
+### gt
+
+The `gt` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is greater than one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison.
 
 ```js
 Post.addValidator('commentsCount', Validators.gt(10));
@@ -507,11 +571,9 @@ Post.addValidator('endDate', Validators.gt(function() {
 });
 ```
 
-## greaterThanOrEqual
+### gte
 
-*Aliases: `gte`*
-
-The `greaterThanEqual` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is greater or equal to the one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison. In the example below, we used `gte` alias to make it shorter.
+The `gte` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is greater or equal to the one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison.
 
 ```js
 Post.addValidator('commentsCount', Validators.gte(10));
@@ -523,11 +585,9 @@ Post.addValidator('endDate', Validators.gte(function() {
 });
 ```
 
-## lessThan
+### lt
 
-*Aliases: `lt`*
-
-The `lessThan` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is less than one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison. In the example below, we used `lt` alias to make it shorter.
+The `lt` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is less than one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison.
 
 ```js
 Post.addValidator('commentsCount', Validators.lt(10));
@@ -539,11 +599,9 @@ Post.addValidator('endDate', Validators.lt(function() {
 });
 ```
 
-## lessThanOrEqual
+### lte
 
-*Aliases: `lte`*
-
-The `lessThanOrEqual` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is less or equal to the one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison. In the example below, we used `lte` alias to make it shorter.
+The `lte` validator takes as the first argument a number, a date or any other value that can be compared. Its function is to check whether the field's value is less or equal to the one provided as the argument. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison.
 
 ```js
 Post.addValidator('commentsCount', Validators.lte(10));
@@ -555,63 +613,45 @@ Post.addValidator('endDate', Validators.lte(function() {
 });
 ```
 
-## hasProperty
+## Comparison validators
 
-*Aliases: `has`, `hasProp`*
+### choice
 
-The `hasProperty` validator takes as the first argument a property name. Its function is to check whether the field's value, which should be an object, has given property. In the example below, we used `has` alias to make it shorter.
-
-```js
-Post.addValidator('object', Validators.has('propertyName'));
-```
-
-## equal
-
-*Aliases: `eq`*
-
-The `equal` validator checks whether the field's value is equal to the value of the first argument passed to the validator. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison. In the example below, we used `eq` alias to make it shorter.
+The `choice` validator checks whether the field's value is equal to one of the values provided as the first argument of the validator.
 
 ```js
-Post.addValidator('title', Validators.eq('test'));
+Post.addValidator('sex', Validators.choice(['male', 'female']));
 ```
 
-## equalTo
-
-*Aliases: `eqTo`, `eqt`*
-
-The `equalTo` validator checks whether the field's value is equal to value of the field which name was passed to the validator as the first argument. In the example below, we used `eqt` alias to make it shorter.
-
-```js
-Post.addValidator('pass1', Validators.eqt('pass2'));
-```
-
-## regExp
-
-*Aliases: `regexp`, `regex`, `re`*
-
-The `regExp` validator checks whether the field's value matches the regular expression pattern that was passed to the validator as the first argument. In the example below, we used `re` alias to make it shorter.
-
-```js
-Post.addValidator('title', Validators.re(/^[a-zA-Z0-9]+$/));
-```
-
-## choice
-
-*Aliases: `oneOf`, `oneof`*
-
-The `choice` validator checks whether the field's value is equal to one of the values provided as the first argument of the validator. In the example below, we used `oneof` alias to make it shorter.
-
-```js
-Post.addValidator('sex', Validators.oneof(['male', 'female']));
-```
-
-## unique
-
-*Aliases: `isUnique`*
+### unique
 
 The `unique` validator checks whether the field's value is unique.
 
 ```js
 // Each email address has to be unique.
 Post.addValidator('email', Validators.unique());
+```
+
+### equal
+
+The `equal` validator checks whether the field's value is equal to the value of the first argument passed to the validator. It can also take a function as the argument, then it will be executed first and returned value will be used in the comparison.
+
+```js
+Post.addValidator('title', Validators.equal('test'));
+```
+
+### equalTo
+
+The `equalTo` validator checks whether the field's value is equal to value of the field which name was passed to the validator as the first argument.
+
+```js
+Post.addValidator('pass1', Validators.equalTo('pass2'));
+```
+
+### regExp
+
+The `regExp` validator checks whether the field's value matches the regular expression pattern that was passed to the validator as the first argument.
+
+```js
+Post.addValidator('title', Validators.regExp(/^[a-zA-Z0-9]+$/));
 ```
