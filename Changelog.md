@@ -1,3 +1,10 @@
+# 0.10.0 (2015-05-31)
+
+- Changed utilities namespace
+- Removed automatic setters and getters
+- Nested validators
+- Changed the way validators are added to the class
+
 # 0.9.0 (2015-05-21)
 
 - Changes in API:
