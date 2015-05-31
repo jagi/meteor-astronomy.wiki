@@ -16,12 +16,12 @@
   * [Type validators](#type-validators)
     * [string](#string)
     * [number](#number)
-    * **[boolean](#boolean) NEW in 0.10.0**
+    * **[boolean](#boolean) NEW in 0.10.1**
     * [array](#array)
     * [object](#object)
     * [date](#date)
     * [email](#email)
-  * [Existance validators](#existance-validators)
+  * [Existence validators](#existance-validators)
     * [required](#required)
     * [null](#null)
     * [notNull](#notnull)
@@ -543,7 +543,7 @@ The `email` validator doesn't take any options as the first argument and it's fu
 Post.addValidator('createdAt', Validators.email());
 ```
 
-## Existance validators
+## Existence validators
 
 ### required
 
