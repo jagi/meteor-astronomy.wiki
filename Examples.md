@@ -144,22 +144,12 @@ if (Meteor.isClient) {
 }
 ```
 
-The first thing you may try to do when creating a link to the post is writing a code similar to the one posted below.
+Here is how to create a link to the post.
 
 ```hbs
 <div>
   {{#each posts}}
     <p><a href="{{pathFor 'post'}}">{{title}}</a></p>
-  {{/each}}
-</div>
-```
-
-This code will not work. Iron Router looks for the `_id` field directly on the level of the document. However, the `_id` field is not there. The `_id` is stored in the internal object `_values` and we have the getter function defined for a document that takes care of getting the `_id` field. Fortunately, we have the `get` function that gets pure values (a simple JavaScript object). The correct code will look like follows.
-
-```hbs
-<div>
-  {{#each posts}}
-    <p><a href="{{pathFor 'post' data=this.get}}">{{title}}</a></p>
   {{/each}}
 </div>
 ```
