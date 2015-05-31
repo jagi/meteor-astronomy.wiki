@@ -7,6 +7,7 @@
 * [Custom validator](#custom-validator)
 * [Validation](#validation)
 * [Server validation](#server-validation)
+* [Validation order](#validation-order)
 * [Getting errors](#getting-errors)
 * [Creating error message](#creating-error-message)
 * [Displaying errors](#displaying-errors)
@@ -245,6 +246,41 @@ Meteor.methods({
     user.throwValidationException();
   }
 });
+```
+
+# Validation order
+
+Let's say we've added multiple validators using different methods. We also have validators in parent classes and we are not satisfied with the order validation takes place. We can change the validation order by passing the `validationOrder` property to the class schema. The validation order property is an array or fields (or patterns) in which validation should take place. Let's take a look at the example below.
+
+```js
+User = Astro.Class({
+  name: 'User',
+  collection: Users,
+  fields: {
+    firstName: 'string',
+    lastName: 'string',
+    email: 'string',
+    age: 'number'
+  },
+  validators: {
+    firstName: Validators.minLength(3),
+    lastName: Validators.minLength(3),
+    email: Validators.email(),
+    age: Validators.gt(18)
+  },
+  validationOrder: [
+    'age',
+    'email',
+    'lastName',
+    'firstName'
+  ]
+});
+```
+
+As you can see, we reversed validation. We can also reverse validation in already existing class.
+
+```js
+User.setValidationOrder(['email', 'lastName', 'age', 'firstName']);
 ```
 
 # Getting errors
