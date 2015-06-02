@@ -124,7 +124,7 @@ Post = Astro.Class({
 
 ## Nested validators
 
-Array of validators, in the example above, acts as `and` operator. Every validator from the array has to pass validation for the field to be valid. Let's, one more time, take a look at the example.
+Array of validators, in the example above, acts as `and` operator. Every validator from the array has to pass validation for the field to be valid. One more time, let's take a look at the example.
 
 ```js
 Post.addValidator('title', [
