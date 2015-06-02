@@ -3,15 +3,17 @@
 * [Introduction](#introduction)
 * [Installation](#installation)
 * [Adding validators](#adding-validators)
-* **[Nested fields validation](#nested-fields-validation) NEW in 0.10.0**
-* **[Custom validator](#custom-validator) NEW in 0.10.0**
+  * [Nested validators](#nested-validators)
+  * **[Nested fields validation](#nested-fields-validation) NEW in 0.10.0**
+  * **[Validation function](#validation-function) NEW in 0.10.0**
+  * [Writing validators](#writing-validators)
 * [Validation](#validation)
-* [Server validation](#server-validation)
-* **[Validation order](#validation-order) NEW in 0.10.0**
-* [Getting errors](#getting-errors)
-* [Creating error message](#creating-error-message)
-* [Displaying errors](#displaying-errors)
-* [Writing validators](#writing-validators)
+  * [Server validation](#server-validation)
+  * **[Validation order](#validation-order) NEW in 0.10.0**
+* [Errors](#errors)
+  * [Getting errors](#getting-errors)
+  * [Creating message](#creating-message)
+  * [Displaying errors](#displaying-errors)
 * [Validators list](#validators-list)
   * [Type validators](#type-validators)
     * [string](#string)
@@ -40,6 +42,9 @@
     * [equal](#equal)
     * [equalTo](#equalto)
     * [regexp](#regexp)
+  * [Logical validators](#logical-validators)
+    * [and](#and)
+    * [or](#or)
 
 # Introduction
 
@@ -117,7 +122,39 @@ Post = Astro.Class({
 });
 ```
 
-# Nested fields validation
+## Nested validators
+
+Array of validators, in the example above, acts as `and` operator. Every validator from the array has to pass validation for the field to be valid. Let's, one more time, take a look at the example.
+
+```js
+Post.addValidator('title', [
+  Validators.string(),
+  Validators.minLength(5)
+]);
+```
+
+Instead passing an array we can use the `and` validator, as shown below.
+
+```js
+Post.addValidator('title', Validators.and([
+  Validators.string(),
+  Validators.minLength(5)
+]));
+```
+
+Of course, it's longer form than using just an array, but it can be handy in other situations. Let's say we want the title field to be a string with the min length of 5 characters but it can also be empty. The rule for such situation would be: `null || (string && minLength(5))`. Let's see how to crete a validator for such rule.
+
+```js
+Post.addValidator('title', Validators.or([
+  Validators.null(),
+  Validators.and([
+    Validators.string(),
+    Validators.minLength(5)
+  ])
+]));
+```
+
+## Nested fields validation
 
 There are situation when you want to validate fields that are nested in an array or object. We can do this validation thanks to nested validators. Let's take a look at the example.
 
@@ -167,7 +204,7 @@ User = Astro.Class({
 
 As you can see instead of passing field name, we pass list of fields separated with "." like the following `object.property`. If the nested field is an array we use the `array.$` pattern. If we want to validate object's property in the array we use `array.$.objectProperty` pattern. If we want to validate property of the object under particular array index we use the `array.3.objectProperty` pattern.
 
-# Custom validator
+## Validation function
 
 You can also pass custom validation function, but you lose a little bit of validators functionality. You can't pass validation params and all the validation depends on you. When field's value passed a validation then you have to return `true` and `false` otherwise.
 
@@ -184,6 +221,54 @@ Post = Astro.Class({
 });
 ```
 
+## Writing validators
+
+We will describe process of creating validator on the example of the `maxLength` validator. There is a whole code of this validator in the listing below.
+
+```js
+Astro.createValidator({
+  name: 'maxLength',
+  validate: function(fieldValue, fieldName, maxLength) {
+    if (!fieldValue) {
+      return false;
+    }
+
+    return fieldValue.length <= maxLength;
+  },
+  events: {
+    validationerror: function(e) {
+      var fieldName = e.data.field;
+      var maxLength = e.data.options;
+
+      e.data.message = 'The "' + fieldName +
+        '" field\'s value length has to be at most ' + maxLength;
+    }
+  }
+});
+```
+
+We have two mandatory attributes. The first one is the `name` attribute. Under this name the validator will be added to the global `Validators` object. We can also assign a returned value from the `Validator` function to our custom variable and use it as an alias.
+
+```js
+validator = Astro.createValidator({
+  name: 'validatorName',
+  validate: function(fieldValue, fieldName, options) {
+    /* ... */
+  },
+  events: {
+    validationerror: function(e) {
+      // Set error message for validator.
+      e.data.message = 'Error message';
+      /* ... */
+    }
+  }
+});
+```
+
+The second mandatory attribute is the `validate` function. It should return a boolean value indicating if given field passed validation. The `validate` function receives three arguments: field's value, option(s) and name. The options argument can be for instance the number with which we are comparing current field's value. In the example of the `maxLength` validator, the options argument is `maxLength` of the string.
+
+There is also an optional attribute which is the events object with the definition of the `validationerror` event. The `validationerror` event receives event object as the first argument. We can set the `e.data.message` attribute's value to set an error message for validator. The error message can be overridden by other `validationerror` events defined on the level of class or in the global scope.
+
 # Validation
 
 To validate an object against defined validation rules, we have to call the `validate` function on the given object. It returns `true` if object passed all validation and `false` otherwise.
@@ -195,7 +280,7 @@ if (post.validate()) {
 }
 ```
 
-# Server validation
+## Server validation
 
 Let's say we want to perform some validation on the server to be sure that data is not corrupt. The example of such validation may be uniqueness of the email address in the collection of users.
 
@@ -249,7 +334,7 @@ Meteor.methods({
 });
 ```
 
-# Validation order
+## Validation order
 
 Let's say we've added multiple validators using different methods. We also have validators in parent classes and we are not satisfied with the order validation takes place. We can change the validation order by passing the `validationOrder` property to the class schema. The validation order property is an array or fields (or patterns) in which validation should take place. Let's take a look at the example below.
 
@@ -284,7 +369,9 @@ As you can see, we reversed validation. We can also reverse validation in alread
 User.setValidationOrder(['email', 'lastName', 'age', 'firstName']);
 ```
 
-# Getting errors
+# Errors
+
+## Getting errors
 
 At the root of validation system is the possiblity of getting error message for fields that didn't pass validation. We can get an error message for a particular field using the `getValidationError` function or we can just take all validation errors using `getValidationErrors` method. Both methods returns a reactive data.
 
@@ -316,7 +403,7 @@ if (post.hasValidationError('title')) {
 }
 ```
 
-# Creating error message
+## Creating message
 
 In case of a validation error, we have to generate an error message. The error message generation consists of few steps which we will discuss in the moment. We can leave this process to the validator. However if we want something more than a standard error message, then we should consider hooking into that process.
 
@@ -409,7 +496,7 @@ As you can see we can compose an error message based on many rules that are pass
 
 Thanks to that flexibility, we can create an error messages that fits our needs. We can for instance internationalize the error messages or create some dictionary of error messages - there are no limitations.
 
-# Displaying errors
+## Displaying errors
 
 To display errors in templates you can use all three mentioned above methods: `getValidationError`, `hasValidationErrors` and `hasValidationError`. You can use them as normal methods in the templates.
 
@@ -433,54 +520,6 @@ Or when we want to check presence of the validation error only for the particula
 <input type="text" name="title" />
 {{#if post.hasValidationError "title"}}<div class="error">{{post.getValidationError "title"}}</div>{{/if}}
 ```
-
-# Writing validators
-
-We will describe process of creating validator on the example of the `maxLength` validator. There is a whole code of this validator in the listing below.
-
-```js
-Astro.createValidator({
-  name: 'maxLength',
-  validate: function(fieldValue, maxLength, fieldName) {
-    if (!fieldValue) {
-      return false;
-    }
-
-    return fieldValue.length <= maxLength;
-  },
-  events: {
-    validationerror: function(e) {
-      var fieldName = e.data.field;
-      var maxLength = e.data.options;
-
-      e.data.message = 'The "' + fieldName +
-        '" field\'s value length has to be at most ' + maxLength;
-    }
-  }
-});
-```
-
-We have two mandatory attributes. The first one is the `name` attribute. Under this name the validator will be added to the global `Validators` object. We can also assign a returned value from the `Validator` function to our custom variable and use it as an alias.
-
-```js
-validator = Astro.createValidator({
-  name: 'validatorName',
-  validate: function(fieldValue, options, fieldName) {
-    /* ... */
-  },
-  events: {
-    validationerror: function(e) {
-      // Set error message for validator.
-      e.data.message = 'Error message';
-      /* ... */
-    }
-  }
-});
-```
-
-The second mandatory attribute is the `validate` function. It should return a boolean value indicating if given field passed validation. The `validate` function receives three arguments: field's value, option(s) and name. The options argument can be for instance the number with which we are comparing current field's value. In the example of the `maxLength` validator, the options argument is `maxLength` of the string.
-
-There is also an optional attribute which is the events object with the definition of the `validationerror` event. The `validationerror` event receives event object as the first argument. We can set the `e.data.message` attribute's value to set an error message for validator. The error message can be overridden by other `validationerror` events defined on the level of class or in the global scope.
 
 # Validators list
 
@@ -700,4 +739,28 @@ The `regExp` validator checks whether the field's value matches the regular expr
 
 ```js
 Post.addValidator('title', Validators.regExp(/^[a-zA-Z0-9]+$/));
+```
+
+## Logical validators
+
+### and
+
+The `and` validator takes sub validators list as a param and checks if all validators passed validation.
+
+```js
+Post.addValidator('title', Validators.and([
+  Validators.string(),
+  Validators.minLength(5)
+]));
+```
+
+### and
+
+The `or` validator takes sub validators list as a param and checks if any of the validators from the list passed validation.
+
+```js
+Post.addValidator('title', Validators.or([
+  Validators.null(),
+  Validators.string()
+]));
 ```
