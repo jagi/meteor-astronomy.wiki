@@ -3,6 +3,8 @@
 * [Introduction](#introduction)
 * [Installation](#installation)
 * [Adding validators](#adding-validators)
+  * **[Validators in field definition](#validators-in-field-definition) NEW in 0.10.6**
+  * [Reusing validators](#reusing-validators)
   * [Nested validators](#nested-validators)
   * **[Nested fields validation](#nested-fields-validation) NEW in 0.10.0**
   * **[Validation function](#validation-function) NEW in 0.10.0**
@@ -123,6 +125,75 @@ Post = Astro.Class({
   }
 });
 ```
+
+## Validators in field definition
+
+If you want to keep your validators next to the fields definition, to make it organized better, you can add validators like in the example below.
+
+```js
+Post = Astro.Class({
+  name: 'Post',
+  collection: Posts,
+  fields: {
+    'title': {
+      type: 'string',
+      validators: [
+        Validators.required(),
+        Validators.string(),
+        Validators.minLength(5)
+      ]
+    }
+  }
+});
+```
+
+Now, you can clearly see what validators are apply to the field just by looking at the definition of the field.
+
+## Reusing validators
+
+It may happen that you will repeat certain validation rules over and over again. With validators for Astronomy it's fairly simple to reuse validators. Let's take a look at the example.
+
+```js
+var reqStrMin5 = [
+  Validators.required(),
+  Validators.string(),
+  Validators.minLength(5)
+];
+
+Post = Astro.Class({
+  name: 'Post',
+  collection: Posts,
+  fields: ['title'],
+  validators: {
+    title: reqStrMin5,
+    name: reqStrMin5
+  }
+});
+```
+
+You can also use this group of validators in a different class. Moreover you use a group of validators as a nested validator in a different validation rule.
+
+```js
+var reqStr = [
+  Validators.required(),
+  Validators.string()
+];
+
+Post = Astro.Class({
+  name: 'Post',
+  collection: Posts,
+  fields: ['title'],
+  validators: {
+    title: Validators.or(
+      Validators.null(),
+      Validators.and(reqStr)
+    ),
+    name: reqStr
+  }
+});
+```
+
+You can use many different combinations.
 
 ## Nested validators
 
