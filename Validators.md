@@ -8,6 +8,8 @@
   * **[Validation function](#validation-function) NEW in 0.10.0**
   * [Writing validators](#writing-validators)
 * [Validation](#validation)
+  * [Single field validation](#single-field-validation)
+  * [All fields validation](#single-field-validation)
   * [Server validation](#server-validation)
   * **[Validation order](#validation-order) NEW in 0.10.0**
 * [Errors](#errors)
@@ -277,6 +279,37 @@ To validate an object against defined validation rules, we have to call the `val
 var post = new Post();
 if (post.validate()) {
   post.save();
+}
+```
+
+## Single field validation
+
+We can also validate a single field or a single validation pattern by passing the field name or the validation pattern as the first parameter of the `validate` function.
+
+```js
+// Validate field.
+var post = new Post();
+if (post.validate('title')) {
+  post.save();
+}
+```
+
+```js
+// Validate pattern.
+var user = new User();
+if (user.validate('addresses.$.state')) {
+  user.save();
+}
+```
+
+## All fields validation
+
+The `validate` function stops execution after the first invalid field / invalid validation pattern. However, there are situation when you would like to execute all validators and collect all the errors. There is the `validateAll` function for that.
+
+```js
+var post = new Post();
+if (post.validateAll()) {
+  user.save();
 }
 ```
 
