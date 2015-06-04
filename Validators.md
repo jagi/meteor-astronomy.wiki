@@ -9,7 +9,7 @@
   * [Writing validators](#writing-validators)
 * [Validation](#validation)
   * [Single field validation](#single-field-validation)
-  * [All fields validation](#single-field-validation)
+  * **[All fields validation](#single-field-validation) NEW in 0.10.5**
   * [Server validation](#server-validation)
   * **[Validation order](#validation-order) NEW in 0.10.0**
 * [Errors](#errors)
