@@ -837,12 +837,12 @@ The `equalTo` validator checks whether the field's value is equal to value of th
 Post.addValidator('pass1', Validators.equalTo('pass2'));
 ```
 
-### regExp
+### regexp
 
-The `regExp` validator checks whether the field's value matches the regular expression pattern that was passed to the validator as the first argument.
+The `regexp` validator checks whether the field's value matches the regular expression pattern that was passed to the validator as the first argument.
 
 ```js
-Post.addValidator('title', Validators.regExp(/^[a-zA-Z0-9]+$/));
+Post.addValidator('title', Validators.regexp(/^[a-zA-Z0-9]+$/));
 ```
 
 ## Logical validators
