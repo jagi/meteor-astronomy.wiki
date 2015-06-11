@@ -73,3 +73,7 @@ users.addresses.forEach(function (address) {
 ```
 
 For the `many` relation type, the `addresses` alias returns a Mongo cursor. For `one`, it would return a single document.
+
+# Many-to-many relations
+
+TBD
