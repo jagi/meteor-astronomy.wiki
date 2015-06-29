@@ -67,7 +67,7 @@ Having defined relations, it's possible to execute the following code:
 
 ```js
 var user = Users.findOne();
-users.addresses.forEach(function (address) {
+user.addresses.forEach(function (address) {
   /* Do something with the address */
 });
 ```
