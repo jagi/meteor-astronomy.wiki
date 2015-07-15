@@ -144,7 +144,7 @@ if (Meteor.isClient) {
 }
 ```
 
-Here is how to create a link to the post.
+Now, it's the time to create a link to the post. There are two possible ways of creating a link depending on a value of the `Astro.config.supportLegacyBrowsers` flag. If we want to support legacy browsers (default) we can create a link in the following way:
 
 ```hbs
 <div>
@@ -153,6 +153,18 @@ Here is how to create a link to the post.
   {{/each}}
 </div>
 ```
+
+However, if we set the `Astro.config.supportLegacyBrowsers` flag to `false`, we have to modify this code to look like below:
+
+```hbs
+<div>
+  {{#each posts}}
+    <p><a href="{{pathFor 'post' data=this.get}}">{{title}}</a></p>
+  {{/each}}
+</div>
+```
+
+Which actually calls the `get` method on each `post` object. The `get` method takes values of the all fields in the document. It's necessary, because with the `Astro.config.supportLegacyBrowsers` flag set to `false`, values of document are not stored directly in the document but in the private `_values` property.
 
 # Meteor methods
 
