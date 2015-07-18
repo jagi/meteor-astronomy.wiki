@@ -858,7 +858,7 @@ Post.addValidator('title', Validators.and([
 ]));
 ```
 
-### and
+### or
 
 The `or` validator takes sub validators list as a param and checks if any of the validators from the list passed validation.
 
