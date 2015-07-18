@@ -1,3 +1,15 @@
+# 0.13.0 (2015-07-24) IN PROGRESS
+
+# 0.12.0 (2015-07-13)
+
+- Indexes
+
+# 0.11.0 (2015-07-01)
+
+- Support for legacy browsers by using the `Astro.config.supportLegacyBrowsers` flag
+- Child classes can have the same amount of fields as a Parent class
+- Ability to set the `_id` field on a document's creation
+
 # 0.10.0 (2015-05-31)
 
 - Changed utilities namespace
