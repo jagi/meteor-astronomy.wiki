@@ -16,7 +16,7 @@ Behaviors module is a nice way of reusing your code for more than one class. If 
 
 # Installation
 
-In the most cases you won't gonna need to add the behavior module directly to your project. Instead the particular behavior will include this module for you.
+In the most cases you aren't going to need to add the behavior module directly to your project. Instead the particular behavior will be included in the module for you.
 
 ```sh
 $ meteor add jagi:astronomy-behaviors
