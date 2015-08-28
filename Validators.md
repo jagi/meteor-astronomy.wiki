@@ -219,11 +219,11 @@ Of course, it's longer form than using just an array, but it can be handy in oth
 
 ```js
 Post.addValidator('title', Validators.or([
-  Validators.null(),
   Validators.and([
     Validators.string(),
     Validators.minLength(5)
-  ])
+  ]),
+  Validators.null()
 ]));
 ```
 
